@@ -52,7 +52,7 @@ pub fn place_bits(dark: &mut Vec<Vec<bool>>, positions: &[(usize, usize)], bits:
 mod tests {
     use super::*;
 
-    use crate::Qr;
+    use crate::qr::Qr;
 
     #[test]
     fn first_6_routes_correct() {

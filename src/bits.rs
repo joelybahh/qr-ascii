@@ -7,6 +7,12 @@ impl BitBuffer {
         BitBuffer { bits: vec![] }
     }
 
+    pub fn from_bools(bits: &[bool]) -> BitBuffer {
+        BitBuffer {
+            bits: bits.to_vec(),
+        }
+    }
+
     /// Append the lowest `count` bits of `value`, most significant first.
     pub fn push_bits(&mut self, value: u32, count: usize) {
         assert!(
@@ -67,6 +73,16 @@ impl BitBuffer {
 
     pub fn bits(&self) -> &[bool] {
         return &self.bits;
+    }
+
+    pub fn to_u32(&self) -> u32 {
+        assert!(self.len() <= 32);
+
+        let mut value: u32 = 0;
+        for &bit in self.bits() {
+            value = (value << 1) + u32::from(bit);
+        }
+        return value;
     }
 }
 

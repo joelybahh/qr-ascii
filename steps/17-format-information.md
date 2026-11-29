@@ -10,14 +10,14 @@ A wrong format string is the most common reason a finished-looking code won't sc
 
 ### Part 1: build the 15 bits
 
-| # | Do this | For level L, mask 0 |
-| --- | --- | --- |
-| 1 | Two bits for the level. L is `01` | `01` |
-| 2 | Three bits for the mask number | `000` |
-| 3 | Join them: 5 bits | `01000` |
-| 4 | Compute 10 error correction bits for those 5 | `1111010110` |
-| 5 | Join again: 15 bits | `010001111010110` |
-| 6 | XOR with `101010000010010` | `111011111000100` |
+| #   | Do this                                      | For level L, mask 0 |
+| --- | -------------------------------------------- | ------------------- |
+| 1   | Two bits for the level. L is `01`            | `01`                |
+| 2   | Three bits for the mask number               | `000`               |
+| 3   | Join them: 5 bits                            | `01000`             |
+| 4   | Compute 10 error correction bits for those 5 | `1111010110`        |
+| 5   | Join again: 15 bits                          | `010001111010110`   |
+| 6   | XOR with `101010000010010`                   | `111011111000100`   |
 
 Row 4 is the work. Put ten zeros after your 5 bits, divide by the generator `10100110111`, and keep the 10-bit remainder. It's long division again, but simpler than step 14: these are single bits, so "subtract" is plain XOR, and there's no GF(256) involved.
 

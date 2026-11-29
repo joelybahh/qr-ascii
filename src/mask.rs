@@ -17,8 +17,8 @@ pub fn apply_mask(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Qr;
     use crate::placement::data_positions;
+    use crate::qr::Qr;
 
     #[test]
     fn mask_0_is_a_checkerboard() {
@@ -72,7 +72,9 @@ mod tests {
 
         for row in 0..fixed.len() {
             for col in 0..fixed[row].len() {
-                if qr.reserved[row][col] {
+                // The format areas are reserved but are written by step 17,
+                // so only the patterns drawn in setup have to be unchanged.
+                if qr.reserved[row][col] && !qr.format_area[row][col] {
                     assert_eq!(qr.dark[row][col], fixed[row][col], "({row}, {col}) changed");
                 }
             }
