@@ -32,7 +32,7 @@ pub fn route() -> Vec<(usize, usize)> {
 }
 
 pub fn data_positions(reserved: &Vec<Vec<bool>>) -> Vec<(usize, usize)> {
-    let mut route = route();
+    let route = route();
 
     return route
         .into_iter()

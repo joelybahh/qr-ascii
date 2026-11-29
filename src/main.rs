@@ -44,6 +44,7 @@ const DARK_MODULE_COL: usize = FINDER_RES_W; // 8
 struct Qr {
     dark: Vec<Vec<bool>>,
     reserved: Vec<Vec<bool>>,
+    format_area: Vec<Vec<bool>>, // the 30 modules that step 17 fills in
 }
 
 impl Qr {
@@ -51,6 +52,7 @@ impl Qr {
         Qr {
             dark: vec![vec![false; constants::QR_W_H]; constants::QR_W_H],
             reserved: vec![vec![false; constants::QR_W_H]; constants::QR_W_H],
+            format_area: vec![vec![false; constants::QR_W_H]; constants::QR_W_H],
         }
     }
 
@@ -73,10 +75,31 @@ impl Qr {
         draw_dark_module(&mut self.dark);
 
         reserve_areas(&mut self.reserved);
+        mark_format_areas(&mut self.format_area);
     }
 
     fn render(&self) {
         render_qr(&self.dark);
+    }
+
+    /// One character per module, in the same format as the files in `checkpoints/`:
+    /// `#` dark, `.` light, `?` reserved for format information but not yet written.
+    fn debug_view(&self) -> String {
+        let mut out = String::new();
+        for row in 0..constants::QR_W_H {
+            for col in 0..constants::QR_W_H {
+                let c = if self.dark[row][col] {
+                    '#'
+                } else if self.format_area[row][col] {
+                    '?'
+                } else {
+                    '.'
+                };
+                out.push(c);
+            }
+            out.push('\n');
+        }
+        return out;
     }
 
     #[cfg(test)]
@@ -90,6 +113,7 @@ fn main() {
     qr.setup();
     qr.place_data("hi");
     qr.render();
+    print!("{}", qr.debug_view());
 }
 
 fn render_module(state: bool) {
@@ -159,6 +183,21 @@ fn draw_dark_module(qr: &mut Vec<Vec<bool>>) {
     qr[DARK_MODULE_ROW][DARK_MODULE_COL] = true;
 }
 
+/// The 30 modules the format information goes into. Same positions as the
+/// last two loops of `reserve_areas`, kept separately so the debug view can
+/// tell them apart from other reserved modules.
+fn mark_format_areas(format_area: &mut Vec<Vec<bool>>) {
+    let fixed = FINDER_RES_W;
+    for i in 0..=DARK_MODULE_COL {
+        format_area[i][fixed] = true;
+        format_area[fixed][i] = true;
+    }
+    for i in DARK_MODULE_ROW..=constants::QR_W_H - 1 {
+        format_area[i][fixed] = true;
+        format_area[fixed][i] = true;
+    }
+}
+
 fn reserve_areas(reserved: &mut Vec<Vec<bool>>) {
     // reserve finder
     overlay(reserved, &FINDER_RES, 0, 0);
@@ -180,19 +219,17 @@ fn reserve_areas(reserved: &mut Vec<Vec<bool>>) {
     }
 
     // reserve dark module
-    reserved[DARK_MODULE_ROW][DARK_MODULE_COL] = true; // TODO: Same as above
+    reserved[DARK_MODULE_ROW][DARK_MODULE_COL] = true;
 
     // reserve format info
     // first loop mirror trick
     let fixed = FINDER_RES_W;
     for i in 0..=DARK_MODULE_COL {
-        // TODO: Same as above
         reserved[i][fixed] = true;
         reserved[fixed][i] = true;
     }
     // second loop
     for i in DARK_MODULE_ROW..=constants::QR_W_H - 1 {
-        // TODO: Same as above
         reserved[i][fixed] = true;
         reserved[fixed][i] = true;
     }
@@ -220,5 +257,16 @@ mod tests {
         let mut qr = Qr::new();
         qr.setup();
         assert_eq!(qr.empty_modules(), 807);
+    }
+
+    #[test]
+    fn hi_matches_the_masked_checkpoint() {
+        let mut qr = Qr::new();
+        qr.setup();
+        qr.place_data("hi");
+        assert_eq!(
+            qr.debug_view(),
+            include_str!("../checkpoints/16-masked.txt")
+        );
     }
 }

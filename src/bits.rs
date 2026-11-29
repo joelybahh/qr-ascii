@@ -56,6 +56,7 @@ impl BitBuffer {
     }
 
     /// The contents as text, e.g. "0100".
+    #[cfg(test)]
     pub fn to_bit_string(&self) -> String {
         return self
             .bits
