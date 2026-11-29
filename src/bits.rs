@@ -63,6 +63,10 @@ impl BitBuffer {
             .map(|&f| if f { '1' } else { '0' })
             .collect();
     }
+
+    pub fn bits(&self) -> &[bool] {
+        return &self.bits;
+    }
 }
 
 #[cfg(test)]

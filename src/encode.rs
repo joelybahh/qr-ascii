@@ -7,6 +7,8 @@ const BYTE: usize = 8;
 const CODEWORD_1: u32 = 0xEC;
 const CODEWORD_2: u32 = 0x11;
 
+const REMAINDER_BITS: usize = 7;
+
 pub fn encode(message: &str) -> Vec<u8> {
     let mut buffer = BitBuffer::new();
     push_byte_segment(&mut buffer, message);
@@ -29,6 +31,21 @@ pub fn encode(message: &str) -> Vec<u8> {
     return buffer.to_bytes();
 }
 
+pub fn final_bit_stream(data: &[u8], ec: &[u8]) -> Vec<bool> {
+    let mut buffer = BitBuffer::new();
+
+    // data .. error correction codes
+    let chain = data.iter().chain(ec);
+
+    for &byte in chain {
+        buffer.push_bits(u32::from(byte), BYTE);
+    }
+
+    buffer.push_bits(0, REMAINDER_BITS);
+
+    return buffer.bits().to_vec();
+}
+
 fn push_byte_segment(buffer: &mut BitBuffer, message: &str) {
     buffer.push_bits(0b0100, 4);
     buffer.push_bits(
@@ -46,6 +63,8 @@ fn push_byte_segment(buffer: &mut BitBuffer, message: &str) {
 
 #[cfg(test)]
 mod tests {
+    use crate::{gf::Gf256, reed_solomon::error_correction_codewords};
+
     use super::*;
 
     #[test]
@@ -103,5 +122,16 @@ mod tests {
     #[should_panic]
     fn message_over_78_bytes_is_rejected() {
         encode(&"a".repeat(79));
+    }
+
+    #[test]
+    fn final_bit_stream_is_807() {
+        let gf = Gf256::new();
+        let data = encode("hi");
+        let ec = error_correction_codewords(&gf, &data, 20);
+
+        let result = final_bit_stream(&data, &ec);
+
+        assert_eq!(result.len(), 807);
     }
 }
