@@ -52,7 +52,7 @@ pub fn multiply_polynomial(gf: &Gf256, a: Vec<u8>, b: Vec<u8>) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use crate::encode;
+    use crate::{encode, version::Version};
 
     use super::*;
 
@@ -101,7 +101,8 @@ mod tests {
     fn hi_matches_checkpoint() {
         let gf = Gf256::new();
 
-        let data = encode::encode("hi");
+        let version = Version::new(4);
+        let data = encode::encode("hi", version.char_count_bits());
         assert_eq!(
             error_correction_codewords(&gf, &data, 20),
             [

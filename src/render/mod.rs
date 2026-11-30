@@ -10,3 +10,4 @@ pub trait BinaryRenderer {
 
 pub mod block;
 pub mod debug;
+pub mod half_block;

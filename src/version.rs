@@ -72,6 +72,28 @@ impl Version {
         ALIGNMENT_POSITIONS[usize::from(self.0) - 1]
     }
 
+    pub fn remainder_bits(&self) -> usize {
+        return match self.0 {
+            1 => 0,
+            2..=6 => 7,
+            7..=13 => 0,
+            14..=20 => 3,
+            21..=27 => 4,
+            28..=34 => 3,
+            35..=40 => 0,
+            _ => unreachable!(),
+        };
+    }
+
+    pub fn char_count_bits(&self) -> usize {
+        return match self.0 {
+            1..=9 => 8,
+            10..=26 => 16,
+            27..=40 => 16, // TODO: This is its own because we need to  introduce a new mode which has different bands
+            _ => unreachable!(),
+        };
+    }
+
     pub fn alignment_centres(&self) -> Vec<(usize, usize)> {
         let positions = self.alignment_positions();
 

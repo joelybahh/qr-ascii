@@ -2,7 +2,7 @@ use std::env;
 
 use qr::{
     qr::Qr,
-    render::{TextRenderer, block::BlockRenderer, debug::DebugRenderer},
+    render::{TextRenderer, half_block::HalfBlockRenderer},
     version::Version,
 };
 
@@ -11,12 +11,10 @@ fn main() {
 
     let input: String = String::from(args.get(1).expect("Please provide a first argument"));
 
-    let mut qr = Qr::new(Version::new(4));
+    let mut qr = Qr::new(Version::new(3));
     qr.setup();
     qr.place_data(input.as_str());
 
-    let block_renderer = BlockRenderer::new(4);
-    let debug_renderer = DebugRenderer::new(true);
+    let block_renderer = HalfBlockRenderer::new(4);
     println!("{}", block_renderer.render(&qr.grid()));
-    println!("{}", debug_renderer.render(&qr.grid()));
 }

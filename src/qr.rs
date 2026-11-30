@@ -45,10 +45,10 @@ impl Qr {
 
     pub fn place_data(&mut self, message: &str) {
         let gf = Gf256::new();
-        let data = encode(message);
+        let data = encode(message, self.version.char_count_bits());
         let ec = error_correction_codewords(&gf, &data, 20);
 
-        let result = final_bit_stream(&data, &ec);
+        let result = final_bit_stream(&data, &ec, self.version.remainder_bits());
         let data_positions = data_positions(&self.reserved);
 
         place_bits(&mut self.dark, &data_positions, &result);
