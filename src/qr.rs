@@ -18,9 +18,6 @@ use crate::grid::mask::{apply_mask, mask_0};
 use crate::grid::placement::{data_positions, place_bits};
 use crate::version::Level;
 
-/** QR CONSTANTS */
-const QUIET_ZONE: usize = 4;
-
 pub struct Qr {
     pub(crate) dark: Grid,
     pub(crate) reserved: Grid,
@@ -40,6 +37,10 @@ impl Qr {
             format_written: false,
             version: version,
         }
+    }
+
+    pub fn grid(&self) -> &Grid {
+        &self.dark
     }
 
     pub fn place_data(&mut self, message: &str) {
@@ -78,64 +79,16 @@ impl Qr {
         mark_format_areas(&mut self.format_area);
     }
 
-    pub fn render(&self) {
-        render_qr(&self.dark.padded(QUIET_ZONE));
-    }
-
-    /// One character per module, in the same format as the files in `checkpoints/`:
-    /// `#` dark, `.` light, `?` reserved for format information but not yet written.
-    #[cfg(test)]
-    pub fn debug_view(&self) -> String {
-        let mut out = String::new();
-        for row in 0..self.dark.size() {
-            for col in 0..self.dark.size() {
-                let c = if self.dark.get(row, col) {
-                    '#'
-                } else if self.format_area.get(row, col) && !self.format_written {
-                    '?'
-                } else {
-                    '.'
-                };
-                out.push(c);
-            }
-            out.push('\n');
-        }
-        return out;
-    }
-
     #[cfg(test)]
     pub fn empty_modules(&self) -> usize {
         return self.reserved.count(false);
     }
 }
 
-fn render_module(state: bool) {
-    if state {
-        print!("  ");
-    } else {
-        print!("██");
-    }
-}
-
-fn render_row(states: &Vec<bool>) {
-    for state in states {
-        render_module(*state);
-    }
-}
-
-fn render_qr(states: &Grid) {
-    render_grid(states);
-}
-
-fn render_grid(grid: &Grid) {
-    for row in grid.rows() {
-        render_row(row);
-        println!();
-    }
-}
-
 #[cfg(test)]
 mod tests {
+    use crate::render::{TextRenderer, debug::DebugRenderer};
+
     use super::*;
 
     #[test]
@@ -150,7 +103,11 @@ mod tests {
         let mut qr = Qr::new(Version::new(4));
         qr.setup();
         qr.place_data("hi");
-        assert_eq!(qr.debug_view(), include_str!("../checkpoints/17-final.txt"));
+
+        let debug_renderer = DebugRenderer::new(false);
+        let debug_view = debug_renderer.render(&qr.dark);
+
+        assert_eq!(debug_view, include_str!("../checkpoints/17-final.txt"));
     }
 
     #[test]
