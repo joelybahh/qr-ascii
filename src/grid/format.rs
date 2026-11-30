@@ -1,11 +1,5 @@
-use crate::bits::BitBuffer;
-
-pub enum Level {
-    L,
-    M,
-    Q,
-    H,
-}
+use crate::version::Level;
+use crate::{bits::BitBuffer, grid::Grid};
 
 const GENERATOR: [bool; 11] = [
     true, false, true, false, false, true, true, false, true, true, true,
@@ -85,18 +79,15 @@ pub fn format_bits(level: Level, mask: u8) -> u16 {
     return u16::try_from(result).expect("format bits fit in 15 bits");
 }
 
-pub fn place_format(dark: &mut Vec<Vec<bool>>, bits: &[bool]) {
+pub fn place_format(dark: &mut Grid, bits: &[bool]) {
     assert_eq!(bits.len(), 15);
 
     let part_1 = bits.iter().zip(COPY_1);
     let part_2 = bits.iter().zip(COPY_2);
 
-    for (&value, (row, col)) in part_1 {
-        dark[row][col] = value;
-    }
-
-    for (&value, (row, col)) in part_2 {
-        dark[row][col] = value;
+    let combined = part_1.chain(part_2);
+    for (&value, (row, col)) in combined {
+        dark.set(row, col, value);
     }
 }
 
@@ -130,12 +121,12 @@ mod tests {
 
     #[test]
     fn place_format_writes_both_copies() {
-        let mut dark = vec![vec![false; 33]; 33];
+        let mut dark = Grid::new(33);
         let bits = [true; 15];
         place_format(&mut dark, &bits);
         for &(row, col) in COPY_1.iter().chain(COPY_2.iter()) {
-            assert!(dark[row][col], "({row}, {col}) not written");
+            assert!(dark.get(row, col), "({row}, {col}) not written");
         }
-        assert_eq!(dark.iter().flatten().filter(|&&d| d).count(), 30);
+        assert_eq!(dark.count(true), 30);
     }
 }
