@@ -11,7 +11,7 @@ fn main() {
 
     let input: String = String::from(args.get(1).expect("Please provide a first argument"));
 
-    let mut qr = Qr::new(Version::new(3));
+    let mut qr = Qr::new(Version::new(4));
     qr.setup();
     qr.place_data(input.as_str());
 

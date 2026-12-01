@@ -1,3 +1,5 @@
+use crate::encode::Mode;
+
 pub struct Version(u8);
 
 pub enum Level {
@@ -85,11 +87,26 @@ impl Version {
         };
     }
 
-    pub fn char_count_bits(&self) -> usize {
+    pub fn char_count_bits(&self, mode: Mode) -> usize {
         return match self.0 {
-            1..=9 => 8,
-            10..=26 => 16,
-            27..=40 => 16, // TODO: This is its own because we need to  introduce a new mode which has different bands
+            1..=9 => match mode {
+                Mode::Numeric => 10,
+                Mode::Alphanumeric => 9,
+                Mode::Byte => 8,
+                Mode::Kanji => 8,
+            },
+            10..=26 => match mode {
+                Mode::Numeric => 12,
+                Mode::Alphanumeric => 11,
+                Mode::Byte => 16,
+                Mode::Kanji => 16,
+            },
+            27..=40 => match mode {
+                Mode::Numeric => 14,
+                Mode::Alphanumeric => 13,
+                Mode::Byte => 16,
+                Mode::Kanji => 12,
+            },
             _ => unreachable!(),
         };
     }

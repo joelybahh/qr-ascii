@@ -1,4 +1,13 @@
-use crate::bits::BitBuffer;
+use crate::{bits::BitBuffer, version::Version};
+
+#[repr(u32)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Numeric = 0b0001,
+    Alphanumeric = 0b0010,
+    Byte = 0b0100,
+    Kanji = 0b1000,
+}
 
 const CODEWORDS: usize = 80;
 const MAX_BITS: usize = 640;
@@ -7,9 +16,16 @@ const BYTE: usize = 8;
 const CODEWORD_1: u32 = 0xEC;
 const CODEWORD_2: u32 = 0x11;
 
-pub fn encode(message: &str, char_count_bits: usize) -> Vec<u8> {
+pub fn encode(message: &str, mode: Mode, version: &Version) -> Vec<u8> {
     let mut buffer = BitBuffer::new();
-    push_byte_segment(&mut buffer, message, char_count_bits);
+
+    let char_count_bits = version.char_count_bits(mode);
+    match mode {
+        Mode::Numeric => push_numeric_segment(&mut buffer, message, char_count_bits),
+        Mode::Alphanumeric => push_alphanumeric_segment(&mut buffer, message, char_count_bits),
+        Mode::Byte => push_byte_segment(&mut buffer, message, char_count_bits),
+        Mode::Kanji => push_kanji_segment(&mut buffer, message, char_count_bits),
+    }
 
     let bits_left = MAX_BITS - buffer.len();
     buffer.push_bits(0, std::cmp::min(4, bits_left)); // terminator
@@ -45,7 +61,7 @@ pub fn final_bit_stream(data: &[u8], ec: &[u8], remainder_bits: usize) -> Vec<bo
 }
 
 fn push_byte_segment(buffer: &mut BitBuffer, message: &str, char_count_bits: usize) {
-    buffer.push_bits(0b0100, 4);
+    buffer.push_bits(Mode::Byte as u32, 4);
     buffer.push_bits(
         message
             .len()
@@ -57,6 +73,16 @@ fn push_byte_segment(buffer: &mut BitBuffer, message: &str, char_count_bits: usi
     for byte in message.bytes() {
         buffer.push_bits(u32::from(byte), BYTE); // each byte of the message
     }
+}
+
+fn push_numeric_segment(buffer: &mut BitBuffer, message: &str, char_count_bits: usize) {
+    unimplemented!()
+}
+fn push_alphanumeric_segment(buffer: &mut BitBuffer, message: &str, char_count_bits: usize) {
+    unimplemented!()
+}
+fn push_kanji_segment(buffer: &mut BitBuffer, message: &str, char_count_bits: usize) {
+    unimplemented!()
 }
 
 #[cfg(test)]
@@ -85,13 +111,13 @@ mod tests {
         }
 
         let version = Version::new(4);
-        assert_eq!(encode("hi", version.char_count_bits()), expected);
+        assert_eq!(encode("hi", Mode::Byte, &version), expected);
     }
 
     #[test]
     fn empty_message_is_all_padding_after_the_header() {
         let version = Version::new(4);
-        let bytes = encode("", version.char_count_bits());
+        let bytes = encode("", Mode::Byte, &version);
 
         assert_eq!(bytes.len(), CODEWORDS);
         // mode 0100, count 00000000, terminator 0000 = 40 00, then the pads.
@@ -101,7 +127,7 @@ mod tests {
     #[test]
     fn longest_message_leaves_no_room_for_pad_codewords() {
         let version = Version::new(4);
-        let bytes = encode(&"a".repeat(78), version.char_count_bits());
+        let bytes = encode(&"a".repeat(78), Mode::Byte, &&version);
 
         assert_eq!(bytes.len(), CODEWORDS);
         // 'a' is 0x61. Shifted 4 bits by the header, the stream ends 6 1 6 1 0,
@@ -113,7 +139,7 @@ mod tests {
     fn count_is_in_bytes_not_characters() {
         let version = Version::new(4);
         // 'é' is 2 bytes in UTF-8 and the crab is 4, so 2 characters but 6 bytes.
-        let bytes = encode("é🦀", version.char_count_bits());
+        let bytes = encode("é🦀", Mode::Byte, &version);
 
         // mode 0100 then count 00000110: the first 12 bits are 0x406.
         assert_eq!(bytes[0], 0x40);
@@ -124,14 +150,14 @@ mod tests {
     #[should_panic]
     fn message_over_78_bytes_is_rejected() {
         let version = Version::new(4);
-        encode(&"a".repeat(79), version.char_count_bits());
+        encode(&"a".repeat(79), Mode::Byte, &version);
     }
 
     #[test]
     fn final_bit_stream_is_807() {
         let version = Version::new(4);
         let gf = Gf256::new();
-        let data = encode("hi", version.char_count_bits());
+        let data = encode("hi", Mode::Byte, &version);
         let ec = error_correction_codewords(&gf, &data, 20);
 
         let version = Version::new(4);

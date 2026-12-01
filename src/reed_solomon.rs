@@ -52,7 +52,10 @@ pub fn multiply_polynomial(gf: &Gf256, a: Vec<u8>, b: Vec<u8>) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{encode, version::Version};
+    use crate::{
+        encode::{self, Mode},
+        version::Version,
+    };
 
     use super::*;
 
@@ -102,7 +105,7 @@ mod tests {
         let gf = Gf256::new();
 
         let version = Version::new(4);
-        let data = encode::encode("hi", version.char_count_bits());
+        let data = encode::encode("hi", Mode::Byte, &version);
         assert_eq!(
             error_correction_codewords(&gf, &data, 20),
             [

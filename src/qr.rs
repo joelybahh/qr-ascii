@@ -1,6 +1,6 @@
 use crate::{
     bits::BitBuffer,
-    encode::{encode, final_bit_stream},
+    encode::{Mode, encode, final_bit_stream},
     gf::Gf256,
     grid::{
         Grid,
@@ -45,7 +45,7 @@ impl Qr {
 
     pub fn place_data(&mut self, message: &str) {
         let gf = Gf256::new();
-        let data = encode(message, self.version.char_count_bits());
+        let data = encode(message, Mode::Byte, &self.version);
         let ec = error_correction_codewords(&gf, &data, 20);
 
         let result = final_bit_stream(&data, &ec, self.version.remainder_bits());
