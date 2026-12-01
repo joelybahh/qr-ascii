@@ -18,7 +18,7 @@ mod tests {
     use crate::grid::Grid;
     use crate::grid::placement::data_positions;
     use crate::qr::Qr;
-    use crate::version::Version;
+    use crate::version::{Level, Version};
 
     #[test]
     fn mask_0_is_a_checkerboard() {
@@ -49,7 +49,7 @@ mod tests {
 
     #[test]
     fn applying_twice_restores_the_grid() {
-        let mut qr = Qr::new(Version::new(4));
+        let mut qr = Qr::new(Version::new(4), Level::L);
         qr.setup();
         qr.place_data("hi");
         let before = qr.dark.clone();
@@ -64,7 +64,7 @@ mod tests {
 
     #[test]
     fn function_patterns_are_untouched() {
-        let mut qr = Qr::new(Version::new(4));
+        let mut qr = Qr::new(Version::new(4), Level::L);
         qr.setup();
         let fixed = qr.dark.clone();
 

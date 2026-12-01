@@ -50,7 +50,10 @@ pub fn place_bits(dark: &mut Grid, positions: &[(usize, usize)], bits: &[bool]) 
 // &route()[..6] against known first 6
 #[cfg(test)]
 mod tests {
-    use crate::{qr::Qr, version::Version};
+    use crate::{
+        qr::Qr,
+        version::{Level, Version},
+    };
 
     use super::*;
 
@@ -64,7 +67,7 @@ mod tests {
 
     #[test]
     fn data_positions_eq_807() {
-        let mut qr = Qr::new(Version::new(4));
+        let mut qr = Qr::new(Version::new(4), Level::L);
         qr.setup();
 
         let final_positions = data_positions(&qr.reserved);

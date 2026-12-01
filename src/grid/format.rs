@@ -26,25 +26,18 @@ const COPY_1: [(usize, usize); 15] = [
     (0, 8),
 ];
 
-// | Row | 32 | 31 | 30 | 29 | 28 | 27 | 26 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
-// | Col | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 |
-const COPY_2: [(usize, usize); 15] = [
-    (32, 8),
-    (31, 8),
-    (30, 8),
-    (29, 8),
-    (28, 8),
-    (27, 8),
-    (26, 8),
-    (8, 25),
-    (8, 26),
-    (8, 27),
-    (8, 28),
-    (8, 29),
-    (8, 30),
-    (8, 31),
-    (8, 32),
-];
+fn get_copy_2(size: usize) -> Vec<(usize, usize)> {
+    let mut list: Vec<(usize, usize)> = vec![];
+    for i in (size - 7..size).rev() {
+        list.push((i, 8));
+    }
+
+    for i in size - 8..size {
+        list.push((8, i))
+    }
+
+    return list;
+}
 
 pub fn format_bits(level: Level, mask: u8) -> u16 {
     let mut buffer = BitBuffer::new();
@@ -79,11 +72,11 @@ pub fn format_bits(level: Level, mask: u8) -> u16 {
     return u16::try_from(result).expect("format bits fit in 15 bits");
 }
 
-pub fn place_format(dark: &mut Grid, bits: &[bool]) {
+pub fn place_format(dark: &mut Grid, bits: &[bool], size: usize) {
     assert_eq!(bits.len(), 15);
 
     let part_1 = bits.iter().zip(COPY_1);
-    let part_2 = bits.iter().zip(COPY_2);
+    let part_2 = bits.iter().zip(get_copy_2(size));
 
     let combined = part_1.chain(part_2);
     for (&value, (row, col)) in combined {
@@ -123,10 +116,43 @@ mod tests {
     fn place_format_writes_both_copies() {
         let mut dark = Grid::new(33);
         let bits = [true; 15];
-        place_format(&mut dark, &bits);
-        for &(row, col) in COPY_1.iter().chain(COPY_2.iter()) {
+        place_format(&mut dark, &bits, 33);
+
+        for &(row, col) in COPY_1.iter().chain(get_copy_2(33).iter()) {
             assert!(dark.get(row, col), "({row}, {col}) not written");
         }
         assert_eq!(dark.count(true), 30);
+    }
+
+    #[test]
+    fn copy_2_for_version_4_matches_the_step_17_table() {
+        let expected = [
+            (32, 8),
+            (31, 8),
+            (30, 8),
+            (29, 8),
+            (28, 8),
+            (27, 8),
+            (26, 8),
+            (8, 25),
+            (8, 26),
+            (8, 27),
+            (8, 28),
+            (8, 29),
+            (8, 30),
+            (8, 31),
+            (8, 32),
+        ];
+        assert_eq!(get_copy_2(33), expected);
+    }
+
+    #[test]
+    fn copy_2_for_version_1_hugs_the_two_far_finders() {
+        let positions = get_copy_2(21);
+        assert_eq!(positions.len(), 15);
+        assert_eq!(positions[0], (20, 8));
+        assert_eq!(positions[6], (14, 8));
+        assert_eq!(positions[7], (8, 13));
+        assert_eq!(positions[14], (8, 20));
     }
 }
